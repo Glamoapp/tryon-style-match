@@ -1,6 +1,7 @@
 declare global {
   interface Window {
     nextlookMapsReady?: () => void;
+    gm_authFailure?: () => void;
   }
 }
 
@@ -18,6 +19,11 @@ export function loadGoogleMaps(): Promise<void> {
 
   mapsLoading = new Promise<void>((resolve, reject) => {
     const script = document.createElement('script');
+    window.gm_authFailure = () => {
+      const message = 'Google Maps could not authorize this website. Please publish the latest update and reload the page.';
+      window.dispatchEvent(new CustomEvent('nextlook:maps-error', { detail: message }));
+      fail(message);
+    };
     const timeout = window.setTimeout(() => fail('The map took too long to load. Please try again.'), 20000);
     const fail = (message: string) => {
       window.clearTimeout(timeout);

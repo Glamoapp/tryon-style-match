@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Uncover stylist search/filter text and improve map loading errors; verify desktop/mobile search and profile navigation. Live website still needs publishing; Google Maps rendering cannot be verified in the sandbox.
+
 - [x] Sharpen the supplied logo, replace existing brand logos and icons, and verify light and dark placements.
 
 - [x] Stack Mirrors and Accessories first, rename the mirror heading Welcome, and show a realistic metallic-white rewards card without a star.

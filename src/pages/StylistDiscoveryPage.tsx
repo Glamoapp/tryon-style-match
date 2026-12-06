@@ -221,12 +221,19 @@ const StylistMap = ({
   useEffect(() => {
     let cancelled = false;
     setMapError(null);
+    const handleMapError = (event: Event) => {
+      if (event instanceof CustomEvent && typeof event.detail === "string") setMapError(event.detail);
+    };
+    window.addEventListener("nextlook:maps-error", handleMapError);
     loadGoogleMaps().then(() => {
       if (!cancelled) setMapLoaded(true);
     }).catch((error: unknown) => {
       if (!cancelled) setMapError(error instanceof Error ? error.message : "The map could not load.");
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      window.removeEventListener("nextlook:maps-error", handleMapError);
+    };
   }, [loadAttempt]);
 
   // Initialize map
@@ -314,8 +321,8 @@ const StylistMap = ({
   return (
     <div className="relative w-full h-full min-h-[300px] rounded-2xl overflow-hidden bg-muted">
       <div ref={mapRef} className="absolute inset-0" aria-label="Stylist locations map" />
-      {!mapLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center p-6">
+      {(!mapLoaded || mapError) && (
+        <div className="absolute inset-0 flex items-center justify-center p-6 bg-muted">
           <div className="text-center" role="status">
             <MapIcon className={`w-8 h-8 text-muted-foreground mx-auto mb-2 ${mapError ? "" : "animate-pulse"}`} />
             <p className="text-sm text-muted-foreground font-body">{mapError || "Loading map..."}</p>
@@ -394,13 +401,13 @@ const StylistListCard = ({
         ))}
       </div>
 
-      <div className="flex items-center justify-between mt-2">
+      <div className="flex items-start justify-between gap-2 mt-2">
         {card.city && (
-          <span className="text-[10px] text-muted-foreground font-body flex items-center gap-0.5">
-            <MapPin className="w-3 h-3" /> {card.city}
+          <span className="min-w-0 text-[10px] text-muted-foreground font-body flex items-start gap-0.5">
+            <MapPin className="w-3 h-3 shrink-0" /> <span className="break-words">{card.city}</span>
           </span>
         )}
-        <span className="text-sm font-bold text-foreground font-body">{card.price}+</span>
+        <span className="shrink-0 text-sm font-bold text-foreground font-body">{card.price}+</span>
       </div>
     </div>
   </motion.div>
@@ -446,7 +453,7 @@ const MobileBottomSheet = ({
   return (
     <motion.div
       ref={sheetRef}
-      className="fixed bottom-0 left-0 right-0 z-40 bg-background rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.15)] flex flex-col"
+      className="absolute bottom-0 left-0 right-0 z-40 max-h-[calc(100%-112px)] bg-background rounded-t-3xl shadow-card flex flex-col"
       animate={{ height: currentHeight }}
       transition={{ type: "spring", damping: 30, stiffness: 300 }}
       drag="y"
@@ -627,12 +634,12 @@ const StylistDiscoveryPage = () => {
   // MOBILE LAYOUT: Full-screen map + bottom sheet
   if (isMobile) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="h-dvh overflow-hidden bg-background flex flex-col pt-[81px]">
         <SEO title="Discover Stylists on the Map | NEXTLOOK" description="Explore nearby beauty professionals with an interactive map. Find availability, pricing, and book instantly." path="/discover" />
         <Navbar />
-        <div className="pt-16 flex-1 flex flex-col relative">
+        <div className="flex-1 min-h-0 flex flex-col relative">
           {/* Search + filters overlay on top of map */}
-          <div className="absolute top-16 left-0 right-0 z-30 px-3 pt-3 pb-2">
+          <div className="absolute top-0 left-0 right-0 z-30 px-3 pt-3 pb-2">
             <div className="flex gap-2 items-center mb-2">
               <Link to="/" className="p-2 rounded-full bg-background/90 backdrop-blur-sm shadow-sm border border-border">
                 <ArrowLeft className="w-4 h-4 text-foreground" />
@@ -641,6 +648,7 @@ const StylistDiscoveryPage = () => {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search stylists..."
+                  aria-label="Search stylists"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-10 h-9 bg-background/90 backdrop-blur-sm border-border text-sm shadow-sm"
@@ -649,23 +657,26 @@ const StylistDiscoveryPage = () => {
             </div>
             <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
               {serviceFilters.map((f) => (
-                <button
+                <Button
                   key={f}
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={activeFilter === f}
                   onClick={() => setActiveFilter(f)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-body font-semibold whitespace-nowrap transition-all shadow-sm ${
+                  className={`h-auto shrink-0 px-3 py-1.5 rounded-full text-xs font-body font-semibold whitespace-nowrap transition-all shadow-sm ${
                     activeFilter === f
                       ? "bg-primary text-primary-foreground shadow-soft"
                       : "bg-background/90 backdrop-blur-sm text-muted-foreground border border-border"
                   }`}
                 >
                   {f}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           {/* Full-screen map */}
-          <div className="h-[calc(100dvh-64px)] shrink-0">
+          <div className="absolute inset-0">
             <StylistMap
               stylists={filtered}
               selectedId={selectedStylist}
@@ -688,9 +699,9 @@ const StylistDiscoveryPage = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
-      <div className="pt-20 flex-1 flex flex-col">
+      <div className="pt-[81px] lg:pt-[57px] flex-1 flex flex-col">
         {/* Header */}
-        <div className="px-4 md:px-6 py-4 border-b border-border bg-background/80 backdrop-blur-sm sticky top-16 z-30">
+        <div className="px-4 md:px-6 py-4 border-b border-border bg-background/80 backdrop-blur-sm sticky top-[81px] lg:top-[57px] z-30">
           <div className="max-w-[1800px] mx-auto">
             <div className="flex items-center gap-3 mb-3">
               <Link to="/" className="text-muted-foreground hover:text-foreground">
@@ -714,6 +725,7 @@ const StylistDiscoveryPage = () => {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search stylists..."
+                  aria-label="Search stylists"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-10 h-9 bg-card border-border text-sm"
@@ -721,17 +733,20 @@ const StylistDiscoveryPage = () => {
               </div>
               <div className="flex gap-1.5 overflow-x-auto scrollbar-hide flex-1">
                 {serviceFilters.map((f) => (
-                  <button
+                  <Button
                     key={f}
+                    variant="ghost"
+                    size="sm"
+                    aria-pressed={activeFilter === f}
                     onClick={() => setActiveFilter(f)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-body font-semibold whitespace-nowrap transition-all ${
+                    className={`h-auto shrink-0 px-3 py-1.5 rounded-full text-xs font-body font-semibold whitespace-nowrap transition-all ${
                       activeFilter === f
                         ? "bg-primary text-primary-foreground shadow-soft"
                         : "bg-card text-muted-foreground border border-border hover:bg-secondary"
                     }`}
                   >
                     {f}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

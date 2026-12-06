@@ -2,6 +2,8 @@
 
 - Load the stylist discovery map through the shared callback-based Google Maps loader with the public browser key; never return the server connector key to clients, because it grants backend API access.
 
+- Keep discovery search controls below the shared navigation and its mobile sheet inside the sized map area; surface Google Maps authorization errors instead of leaving a blank map.
+
 - Keep try-on purchase selection and catalog matching in the shared hairProductMatching module so all hair purchase entry points use the same compatibility rules.
 - Keep desktop and mobile navigation in the shared Navbar, with the existing drawer exposing all destinations, so navigation stays consistent across pages.
 - Keep brand image placements and browser/native icons derived from the same refined logo; use a transparent derivative in navigation so menus do not show an image background.
