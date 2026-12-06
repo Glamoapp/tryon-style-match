@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFavorites } from "@/hooks/useFavorites";
 import blowdryerPin from "@/assets/blowdryer-pin.png";
+import { loadGoogleMaps } from "@/lib/googleMapsLoader";
 
 
 const serviceFilters = [
@@ -213,34 +214,20 @@ const StylistMap = ({
   const googleMapRef = useRef<any>(null);
   const markersRef = useRef<PricePinOverlay[]>([]);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapError, setMapError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   // Load Google Maps script
   useEffect(() => {
-    if (window.google?.maps) {
-      setMapLoaded(true);
-      return;
-    }
-
-    const fetchKey = async () => {
-      try {
-        const res = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-maps-key`,
-          { headers: { Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` } }
-        );
-        const { key } = await res.json();
-        if (!key) return;
-
-        const script = document.createElement("script");
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=marker&v=weekly`;
-        script.async = true;
-        script.onload = () => setMapLoaded(true);
-        document.head.appendChild(script);
-      } catch (e) {
-        console.error("Failed to load maps:", e);
-      }
-    };
-    fetchKey();
-  }, []);
+    let cancelled = false;
+    setMapError(null);
+    loadGoogleMaps().then(() => {
+      if (!cancelled) setMapLoaded(true);
+    }).catch((error: unknown) => {
+      if (!cancelled) setMapError(error instanceof Error ? error.message : "The map could not load.");
+    });
+    return () => { cancelled = true; };
+  }, [loadAttempt]);
 
   // Initialize map
   useEffect(() => {
@@ -253,6 +240,7 @@ const StylistMap = ({
       disableDefaultUI: true,
       zoomControl: true,
       gestureHandling: "greedy",
+      clickableIcons: false,
       styles: [
         { elementType: "geometry", stylers: [{ color: "#f5f0f6" }] },
         { elementType: "labels.text.stroke", stylers: [{ color: "#ffffff" }] },
@@ -261,7 +249,13 @@ const StylistMap = ({
       ],
     });
     googleMapRef.current = map;
-  }, [mapLoaded, userLocation]);
+    return () => {
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current = [];
+      window.google.maps.event.clearInstanceListeners(map);
+      googleMapRef.current = null;
+    };
+  }, [mapLoaded]);
 
   // Update markers when stylists change
   useEffect(() => {
@@ -271,7 +265,7 @@ const StylistMap = ({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    const stylistsWithCoords = stylists.filter((s) => s.lat && s.lng);
+    const stylistsWithCoords = stylists.filter((s) => s.lat !== null && s.lng !== null && Number.isFinite(s.lat) && Number.isFinite(s.lng));
     if (stylistsWithCoords.length === 0) {
       if (userLocation) {
         googleMapRef.current.setCenter(userLocation);
@@ -287,7 +281,8 @@ const StylistMap = ({
     }
 
     stylistsWithCoords.forEach((stylist) => {
-      const position = new (window as any).google.maps.LatLng(stylist.lat!, stylist.lng!);
+      if (stylist.lat === null || stylist.lng === null) return;
+      const position = new window.google.maps.LatLng(stylist.lat, stylist.lng);
       bounds.extend(position);
 
       const pin = new PricePinOverlay(
@@ -311,18 +306,20 @@ const StylistMap = ({
   useEffect(() => {
     if (!selectedId || !googleMapRef.current) return;
     const stylist = stylists.find((s) => s.id === selectedId);
-    if (stylist?.lat && stylist?.lng) {
+    if (stylist?.lat !== null && stylist?.lng !== null && stylist?.lat !== undefined && stylist?.lng !== undefined) {
       googleMapRef.current.panTo({ lat: stylist.lat, lng: stylist.lng });
     }
   }, [selectedId, stylists]);
 
   return (
-    <div ref={mapRef} className="w-full h-full rounded-2xl overflow-hidden bg-muted">
+    <div className="relative w-full h-full min-h-[300px] rounded-2xl overflow-hidden bg-muted">
+      <div ref={mapRef} className="absolute inset-0" aria-label="Stylist locations map" />
       {!mapLoaded && (
-        <div className="w-full h-full flex items-center justify-center">
-          <div className="text-center">
-            <MapIcon className="w-8 h-8 text-muted-foreground mx-auto mb-2 animate-pulse" />
-            <p className="text-sm text-muted-foreground font-body">Loading map...</p>
+        <div className="absolute inset-0 flex items-center justify-center p-6">
+          <div className="text-center" role="status">
+            <MapIcon className={`w-8 h-8 text-muted-foreground mx-auto mb-2 ${mapError ? "" : "animate-pulse"}`} />
+            <p className="text-sm text-muted-foreground font-body">{mapError || "Loading map..."}</p>
+            {mapError && <Button variant="outline" size="sm" className="mt-3" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>Try again</Button>}
           </div>
         </div>
       )}
@@ -635,7 +632,7 @@ const StylistDiscoveryPage = () => {
         <Navbar />
         <div className="pt-16 flex-1 flex flex-col relative">
           {/* Search + filters overlay on top of map */}
-          <div className="absolute top-0 left-0 right-0 z-30 px-3 pt-3 pb-2">
+          <div className="absolute top-16 left-0 right-0 z-30 px-3 pt-3 pb-2">
             <div className="flex gap-2 items-center mb-2">
               <Link to="/" className="p-2 rounded-full bg-background/90 backdrop-blur-sm shadow-sm border border-border">
                 <ArrowLeft className="w-4 h-4 text-foreground" />
@@ -668,7 +665,7 @@ const StylistDiscoveryPage = () => {
           </div>
 
           {/* Full-screen map */}
-          <div className="flex-1" style={{ height: "calc(100vh - 64px)" }}>
+          <div className="h-[calc(100dvh-64px)] shrink-0">
             <StylistMap
               stylists={filtered}
               selectedId={selectedStylist}

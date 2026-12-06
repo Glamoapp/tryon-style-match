@@ -11,7 +11,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const key = Deno.env.get("GOOGLE_MAPS_API_KEY");
+  // Only the referrer-restricted browser key may be returned to clients.
+  // GOOGLE_MAPS_API_KEY authenticates server-side connector calls.
+  const key = Deno.env.get("GOOGLE_MAPS_BROWSER_KEY");
   if (!key) {
     return new Response(JSON.stringify({ error: "Google Maps API key not configured" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
