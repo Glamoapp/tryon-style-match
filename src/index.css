@@ -139,7 +139,7 @@
 /* Route-scoped beauty palette. Classic home and mirror tokens above stay intact.
    Root scope also covers dialogs and menus rendered through portals. */
 :root:has([data-app-theme="beauty"]) {
-  --background: 330 65% 98%;
+  --background: 0 0% 100%;
   --foreground: 282 28% 20%;
   --card: 0 0% 100%;
   --card-foreground: 282 28% 20%;
@@ -175,7 +175,7 @@
   --shadow-card: 0 8px 30px -8px hsl(290 35% 50% / 0.12);
   --shadow-elevated: 0 20px 60px -15px hsl(290 35% 45% / 0.15);
   --shadow-glow: 0 0 40px hsl(var(--pink) / 0.4);
-  --sidebar-background: 330 65% 98%;
+  --sidebar-background: 0 0% 100%;
   --sidebar-foreground: 282 28% 20%;
   --sidebar-primary: 330 67% 84%;
   --sidebar-primary-foreground: 320 42% 24%;
