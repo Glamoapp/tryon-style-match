@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Restyle the hair shop from the supplied pink editorial references; preserve white page backgrounds, home/mirror pages, and existing purchase actions. Desktop/mobile collection and purchase-dialog checks passed.
+
 - [x] Apply soft pink and lavender outside home and mirror-related pages; verify palette exclusions and desktop/mobile appearance.
 
 - [x] Send both home-page booking buttons straight to the stylist list and verify desktop/mobile navigation.

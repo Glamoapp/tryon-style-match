@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { VendorProductDialog } from "@/components/VendorProductDialog";
 import { matchingHairVariant, readHairSelection, type HairVariant } from "@/lib/hairProductMatching";
+import shopHair from "@/assets/shop-hair-cutout.png";
 
 type VendorProduct = {
   id: string;
@@ -88,29 +89,42 @@ const ExtensionsPage = () => {
   const hasProducts = filteredVendor.length > 0;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="hair-boutique min-h-screen bg-background">
       <SEO title="Premium Hair Extensions & Beauty Products | NEXTLOOK" description="Shop curated bundles, frontals, wigs, K-tips, and beauty products from trusted vendors. Fast delivery to your door." path="/extensions" />
       <Navbar />
-      <div className="pt-24 pb-16">
+      <div className="pt-24 pb-16 md:pt-20">
         <div className="container mx-auto px-6">
-          <div className="mb-12">
+          <div className="mb-8">
             <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground font-body mb-4">
               <ArrowLeft className="w-4 h-4" /> Back to Home
             </Link>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <span className="text-sm font-semibold text-primary uppercase tracking-widest font-body">Shop</span>
-              <h1 className="text-4xl md:text-5xl font-logo font-bold uppercase tracking-wide text-foreground mt-2">
-                {hairSelection ? "Hair Matching Your Try-On" : "Hair Extensions & Products"}
+            <motion.div className="hair-boutique-feature relative grid overflow-hidden rounded-3xl border border-border md:grid-cols-[1.1fr_0.9fr]" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="relative z-10 px-7 py-10 md:px-12 md:py-16">
+              <span className="boutique-kicker text-xs font-semibold uppercase tracking-[0.25em]">NEXTLOOK • THE HAIR EDIT</span>
+              <h1 className="boutique-heading text-5xl md:text-7xl font-logo font-bold uppercase leading-[0.95] tracking-tight mt-5">
+                {hairSelection ? "Hair Matching Your Try-On" : <>YOUR HAIR.<br />YOUR MOMENT.</>}
               </h1>
-              <p className="text-muted-foreground mt-4 max-w-lg font-body">
-                {hairSelection ? [hairSelection.style, hairSelection.color, hairSelection.length, hairSelection.texture].filter(Boolean).join(" · ") : "Premium hair extensions and beauty products from our verified vendors."}
+              <p className="text-muted-foreground mt-5 max-w-md font-body text-base leading-relaxed">
+                {hairSelection ? [hairSelection.style, hairSelection.color, hairSelection.length, hairSelection.texture].filter(Boolean).join(" · ") : "Soft waves. Sleek lengths. A look that’s entirely you. Discover hair extensions and beauty essentials from our verified vendors."}
               </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button className="boutique-action rounded-full px-7 h-12" onClick={() => document.getElementById("hair-collection")?.scrollIntoView({ behavior: "smooth" })}>Shop the collection <ArrowRight /></Button>
+                <Button asChild variant="outline" className="rounded-full px-6 h-12"><Link to="/stylists">Find your stylist</Link></Button>
+              </div>
+              </div>
+              <div className="relative min-h-[280px] md:min-h-[420px]">
+                <div className="boutique-halo absolute inset-x-5 bottom-0 top-4 rounded-t-full" />
+                <img src={shopHair} alt="Long body-wave hair inspiration" className="absolute inset-0 h-full w-full object-contain object-bottom" />
+              </div>
             </motion.div>
+            <div className="boutique-details flex flex-wrap justify-center gap-x-8 gap-y-3 border-b border-border py-5 text-xs font-semibold uppercase tracking-[0.12em]">
+              <span>Bundles & extensions</span><span>Wigs & frontals</span><span>Your look, your way</span>
+            </div>
           </div>
 
           <Link
             to="/promo/free-install"
-            className="mb-10 flex flex-col gap-5 rounded-lg border border-primary/20 bg-primary/10 p-5 transition-colors hover:bg-primary/15 md:flex-row md:items-center md:justify-between"
+            className="mb-10 flex flex-col gap-5 rounded-2xl border border-primary/30 bg-primary/10 p-6 transition-colors hover:bg-primary/15 md:flex-row md:items-center md:justify-between"
           >
             <div className="flex items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -147,6 +161,13 @@ const ExtensionsPage = () => {
             </div>
           )}
 
+          <div id="hair-collection" className="scroll-mt-24 mb-7 flex items-end justify-between gap-4 border-b border-border pb-5">
+            <div><p className="boutique-kicker text-xs font-semibold uppercase tracking-[0.2em]">Made for your next look</p>
+              <h2 className="mt-2 font-display text-3xl md:text-4xl text-foreground">{hairSelection ? "Your matching hair" : "Hair Extensions & Products"}</h2>
+            </div>
+            {!loading && <span className="text-sm text-muted-foreground">{filteredVendor.length} products</span>}
+          </div>
+
           {loading ? (
             <div className="flex items-center justify-center py-24">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -160,7 +181,7 @@ const ExtensionsPage = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
               {filteredVendor.map((product, index) => {
                 const effectivePrice = getEffectivePrice(product);
                 const hasDeal = product.deals && product.deals.length > 0;
@@ -170,9 +191,9 @@ const ExtensionsPage = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    className="group bg-card rounded-2xl border border-border/50 overflow-hidden shadow-card hover:shadow-elevated transition-all duration-300"
+                    className="flex flex-col bg-card rounded-2xl border border-border/70 overflow-hidden"
                   >
-                    <div className="aspect-square bg-muted overflow-hidden relative">
+                    <div className="aspect-[4/5] bg-secondary/40 overflow-hidden relative">
                       {product.image_urls?.[0] ? (
                         <img src={product.image_urls[0]} alt={product.title} className="w-full h-full object-cover" />
                       ) : (
@@ -187,13 +208,13 @@ const ExtensionsPage = () => {
                         </div>
                       )}
                     </div>
-                    <div className="p-4">
-                      <h3 className="font-display font-semibold text-foreground line-clamp-2">{product.title}</h3>
+                    <div className="p-5 flex flex-1 flex-col">
+                      <h3 className="font-canva text-lg font-semibold text-foreground line-clamp-2">{product.title}</h3>
                       {product.vendor?.full_name && (
                         <p className="text-xs text-muted-foreground mt-0.5">by {product.vendor.full_name}</p>
                       )}
                       <p className="text-sm text-muted-foreground font-body mt-1 line-clamp-2">{product.description}</p>
-                      <div className="flex items-center justify-between mt-4">
+                      <div className="flex flex-col gap-4 mt-auto pt-5">
                         <div className="flex items-center gap-2">
                           <span className="text-lg font-bold text-foreground font-body">
                             ${Number(effectivePrice).toFixed(2)}
@@ -202,11 +223,11 @@ const ExtensionsPage = () => {
                             <span className="text-sm text-muted-foreground line-through">${Number(product.price).toFixed(2)}</span>
                           )}
                         </div>
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm" onClick={() => setSelectedVendorProduct(product)}>
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button variant="outline" className="rounded-full" onClick={() => setSelectedVendorProduct(product)}>
                             <ShoppingCart className="w-4 h-4" /> Add
                           </Button>
-                          <Button variant="hero" size="sm" onClick={() => setSelectedVendorProduct(product)}>
+                          <Button className="boutique-action rounded-full" onClick={() => setSelectedVendorProduct(product)}>
                             <Zap className="w-4 h-4" /> Buy Now
                           </Button>
                         </div>

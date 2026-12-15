@@ -195,6 +195,22 @@
 }
 
 /* Base Global Utility Rules Mapping */
+.hair-boutique {
+  --boutique-rose: 335 72% 42%;
+  --boutique-rose-foreground: 0 0% 100%;
+  --boutique-blush: 333 85% 96%;
+  --boutique-lilac: 275 70% 94%;
+}
+
+.hair-boutique-feature {
+  background: linear-gradient(115deg, hsl(var(--boutique-blush)), hsl(var(--background)) 65%);
+}
+.boutique-heading, .boutique-kicker { color: hsl(var(--boutique-rose)); }
+.boutique-halo { background: linear-gradient(160deg, hsl(var(--pink)), hsl(var(--boutique-lilac))); }
+.boutique-details { color: hsl(var(--purple-deep)); }
+.boutique-action { background: hsl(var(--boutique-rose)); color: hsl(var(--boutique-rose-foreground)); }
+.boutique-action:hover { background: hsl(var(--boutique-rose) / 0.9); }
+
 * {
   @apply border-border;
 }
