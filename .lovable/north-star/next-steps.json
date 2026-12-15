@@ -3,7 +3,7 @@
   "run_id": "01a275f9-7fa7-7139-b78c-75e7d0652660",
   "refreshed_at": "2026-12-14T19:15:52.195280105Z",
   "nudged_at": "2026-12-14T19:13:33.011Z",
-  "period": "Dec 7 – Dec 14, 2026",
+  "period": "Dec 7 \u2013 Dec 14, 2026",
   "window": {
     "from": "2026-12-07",
     "to": "2026-12-14",
@@ -15,27 +15,13 @@
       "id": "book-stylist-button-to-stylist-list",
       "lane": "drop-off",
       "title": "Send the home page's Book a stylist buttons straight to the stylists",
-      "status": "open",
-      "why": "None of the 27 visits that opened the home page went on to a page listing stylists or a stylist's profile.",
-      "problem": "Home page visitors don't reach a stylist they can book",
-      "cause": "\"Book a stylist\" and \"Book now\" open a second welcome page instead of stylists, so visitors meet another landing page before any stylist.",
       "kind": "change",
       "target": {
         "metric": "Stylist appointments completed each week",
         "window_days": 14
       },
-      "cta": "Link booking to stylist list",
-      "change": "Point both home page buttons at the stylist list, so visitors see stylists to book in one tap.",
-      "message": "On the home page, the \"Book a stylist\" and \"Book now\" buttons open a second welcome page instead of the stylists. None of the 27 visits that opened the home page last week reached a stylist list or profile. Point both buttons straight to the stylist list so clients can pick a stylist and book. This is step book-stylist-button-to-stylist-list in .lovable/north-star/next-steps.json.",
-      "split": [
-        {
-          "label": "All visits",
-          "reached": 27,
-          "went_on": 3
-        }
-      ],
-      "journey_step": "Home page",
-      "context": "Visits Dec 7–14, 2026: 55 (no self-declared bots). 27 visits opened the home page; 24 of them viewed only that page, 2 went to the mirror pre-order page; 2 of the 27 sent any tap. 1 visit opened the second welcome page, 2 opened the stylist discovery page, none opened the stylist list or any stylist profile. One hour on Dec 10 held 10 one-page visits, each on a different page and likely a crawler; the burst test kept them in. The full booking flow exists from a stylist profile onward (date and time, details, saved booking, stylist confirms and marks it completed). The home page has unpublished changes waiting, so check the live version matches. Page speed showed no slow page."
+      "status": "done",
+      "date": "2026-12-15"
     },
     {
       "id": "stylists-share-profile-link",
@@ -54,7 +40,7 @@
       "change": "Send each stylist their profile link for their social bio, so their clients book them directly.",
       "message": "No visit opened a stylist's profile last week, and that's where booking starts. Help me ask the stylists on NEXTLOOK to share their own profile page with their clients, for example in their Instagram bio: write a short message I can send them, and show me where each stylist finds their profile link. This is step stylists-share-profile-link in .lovable/north-star/next-steps.json.",
       "journey_step": "Stylist profile",
-      "context": "Visits Dec 7–14, 2026: 55 (no self-declared bots); 44 came with no referring site, 3 from Instagram, 3 from ChatGPT, 3 from LinkedIn, 1 from Google, 1 from Facebook. No visit opened a stylist profile page. Each stylist has a public profile page with a Book button that opens the booking form. No marketing plan is saved for this project. Skill: marketing."
+      "context": "Visits Dec 7\u201314, 2026: 55 (no self-declared bots); 44 came with no referring site, 3 from Instagram, 3 from ChatGPT, 3 from LinkedIn, 1 from Google, 1 from Facebook. No visit opened a stylist profile page. Each stylist has a public profile page with a Book button that opens the booking form. No marketing plan is saved for this project. Skill: marketing."
     }
   ]
 }
