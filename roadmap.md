@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Apply soft pink and lavender outside home and mirror-related pages; verify palette exclusions and desktop/mobile appearance.
+
 - [x] Send both home-page booking buttons straight to the stylist list and verify desktop/mobile navigation.
 
 - [x] Uncover stylist search/filter text and improve map loading errors; verify desktop/mobile search and profile navigation. Live website still needs publishing; Google Maps rendering cannot be verified in the sandbox.

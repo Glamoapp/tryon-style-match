@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useCartSync } from "@/hooks/useCartSync";
 import { useReferralClaim } from "@/hooks/useReferralClaim";
+import { pageTheme } from "@/lib/pageTheme";
 import { AnimatePresence } from "framer-motion";
 import PageTransition from "@/components/PageTransition";
 import Index from "./pages/Index.tsx";
@@ -59,6 +60,7 @@ const AppContent = () => {
   useReferralClaim();
   const location = useLocation();
   return (
+    <div data-app-theme={pageTheme(location.pathname)}>
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageTransition><ShopPage /></PageTransition>} />
@@ -109,6 +111,7 @@ const AppContent = () => {
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
+    </div>
   );
 };
 

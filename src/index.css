@@ -136,6 +136,64 @@
   --sidebar-ring: 45 65% 52%;
 }
 
+/* Route-scoped beauty palette. Classic home and mirror tokens above stay intact.
+   Root scope also covers dialogs and menus rendered through portals. */
+:root:has([data-app-theme="beauty"]) {
+  --background: 330 65% 98%;
+  --foreground: 282 28% 20%;
+  --card: 0 0% 100%;
+  --card-foreground: 282 28% 20%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 282 28% 20%;
+  --primary: 330 67% 84%;
+  --primary-foreground: 320 42% 24%;
+  --secondary: 272 62% 94%;
+  --secondary-foreground: 275 35% 30%;
+  --muted: 320 36% 95%;
+  --muted-foreground: 282 18% 40%;
+  --accent: 272 58% 86%;
+  --accent-foreground: 275 40% 24%;
+  --border: 310 36% 89%;
+  --input: 310 36% 87%;
+  --ring: 285 40% 55%;
+  --pink: 330 67% 84%;
+  --pink-light: 330 70% 95%;
+  --pink-glow: 330 65% 88%;
+  --purple: 275 38% 45%;
+  --purple-deep: 275 40% 28%;
+  --purple-light: 272 62% 94%;
+  --charcoal: 282 28% 20%;
+  --warm-gray: 282 18% 40%;
+  --beauty-emphasis: 325 44% 36%;
+  --gradient-beauty-text: linear-gradient(135deg, hsl(325 44% 36%), hsl(275 38% 45%));
+  --gradient-rose: linear-gradient(135deg, hsl(var(--pink)), hsl(var(--accent)));
+  --gradient-warm: linear-gradient(135deg, hsl(var(--background)), hsl(var(--secondary)));
+  --gradient-hero: radial-gradient(circle at 25% 15%, hsl(var(--pink-light)) 0%, hsl(var(--background)) 45%, hsl(var(--purple-light)) 100%);
+  --gradient-purple: linear-gradient(135deg, hsl(var(--purple)), hsl(var(--purple-deep)));
+  --gradient-celestial: radial-gradient(circle at 80% 10%, hsl(var(--accent) / 0.35) 0%, transparent 45%), radial-gradient(circle at 10% 90%, hsl(var(--pink) / 0.3) 0%, transparent 45%);
+  --shadow-soft: 0 4px 20px -4px hsl(310 35% 55% / 0.12);
+  --shadow-card: 0 8px 30px -8px hsl(290 35% 50% / 0.12);
+  --shadow-elevated: 0 20px 60px -15px hsl(290 35% 45% / 0.15);
+  --shadow-glow: 0 0 40px hsl(var(--pink) / 0.4);
+  --sidebar-background: 330 65% 98%;
+  --sidebar-foreground: 282 28% 20%;
+  --sidebar-primary: 330 67% 84%;
+  --sidebar-primary-foreground: 320 42% 24%;
+  --sidebar-accent: 272 62% 94%;
+  --sidebar-accent-foreground: 275 35% 30%;
+  --sidebar-border: 310 36% 89%;
+  --sidebar-ring: 285 40% 55%;
+}
+
+/* Pastel fills use plum labels; standalone text needs deeper contrast. */
+:root:has([data-app-theme="beauty"]) .text-primary {
+  color: hsl(var(--beauty-emphasis));
+}
+
+:root:has([data-app-theme="beauty"]) .text-gradient-rose {
+  background-image: var(--gradient-beauty-text);
+}
+
 /* Base Global Utility Rules Mapping */
 * {
   @apply border-border;

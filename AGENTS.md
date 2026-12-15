@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Scope the beauty palette through pageTheme and root semantic CSS tokens, including portalled UI; preserve original tokens on home, mirror, and try-on routes so shared controls cannot recolor those experiences.
+
 - Load the stylist discovery map through the shared callback-based Google Maps loader with the public browser key; never return the server connector key to clients, because it grants backend API access.
 
 - Keep discovery search controls below the shared navigation and its mobile sheet inside the sized map area; surface Google Maps authorization errors instead of leaving a blank map.
