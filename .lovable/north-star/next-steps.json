@@ -3,7 +3,7 @@
   "run_id": "01a275f9-7fa7-7139-b78c-75e7d0652660",
   "refreshed_at": "2026-12-14T19:15:52.195280105Z",
   "nudged_at": "2026-12-14T19:13:33.011Z",
-  "period": "Dec 7 \u2013 Dec 14, 2026",
+  "period": "Dec 7 – Dec 14, 2026",
   "window": {
     "from": "2026-12-07",
     "to": "2026-12-14",
@@ -40,7 +40,7 @@
       "change": "Send each stylist their profile link for their social bio, so their clients book them directly.",
       "message": "No visit opened a stylist's profile last week, and that's where booking starts. Help me ask the stylists on NEXTLOOK to share their own profile page with their clients, for example in their Instagram bio: write a short message I can send them, and show me where each stylist finds their profile link. This is step stylists-share-profile-link in .lovable/north-star/next-steps.json.",
       "journey_step": "Stylist profile",
-      "context": "Visits Dec 7\u201314, 2026: 55 (no self-declared bots); 44 came with no referring site, 3 from Instagram, 3 from ChatGPT, 3 from LinkedIn, 1 from Google, 1 from Facebook. No visit opened a stylist profile page. Each stylist has a public profile page with a Book button that opens the booking form. No marketing plan is saved for this project. Skill: marketing."
+      "context": "Visits Dec 7–14, 2026: 55 (no self-declared bots); 44 came with no referring site, 3 from Instagram, 3 from ChatGPT, 3 from LinkedIn, 1 from Google, 1 from Facebook. No visit opened a stylist profile page. Each stylist has a public profile page with a Book button that opens the booking form. No marketing plan is saved for this project. Skill: marketing."
     }
   ]
 }
