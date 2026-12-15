@@ -67,10 +67,10 @@ const VendorSignup = () => {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-hero items-center justify-center p-12">
         <div className="max-w-md text-center">
           <Store className="w-16 h-16 text-primary mx-auto mb-6" />
-          <h1 className="font-display text-4xl font-bold text-primary-foreground mb-4">
+          <h1 className="font-display text-4xl font-bold text-foreground mb-4">
             Sell on NEXTLOOK
           </h1>
-          <p className="text-primary-foreground/70 text-lg">
+          <p className="text-muted-foreground text-lg">
             List your hair extensions & beauty products. Reach thousands of customers and grow your brand.
           </p>
         </div>

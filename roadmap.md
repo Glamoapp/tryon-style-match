@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Extend the pink editorial look across non-home/non-mirror pages; desktop/mobile shopping, stylist, gallery, deals, and account screens checked; protected home/mirror colors and purchase options verified.
+
 - [x] Restyle the hair shop from the supplied pink editorial references; preserve white page backgrounds, home/mirror pages, and existing purchase actions. Desktop/mobile collection and purchase-dialog checks passed.
 
 - [x] Apply soft pink and lavender outside home and mirror-related pages; verify palette exclusions and desktop/mobile appearance.

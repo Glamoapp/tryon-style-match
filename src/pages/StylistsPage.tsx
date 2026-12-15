@@ -73,12 +73,15 @@ const StylistsPage = () => {
             <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4 font-body">
               <ArrowLeft className="w-4 h-4" /> Back to Home
             </Link>
+            <div className="beauty-editorial-panel">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-primary">NEXTLOOK • YOUR BEAUTY TEAM</p>
             <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground">
               Find Your <span className="text-gradient-rose">Perfect Stylist</span>
             </h1>
             <p className="text-muted-foreground mt-3 max-w-lg font-body">
               Browse top-rated stylists near you. Filter by specialty, compare ratings, and book instantly.
             </p>
+            </div>
           </div>
 
           {/* Search & Filters */}

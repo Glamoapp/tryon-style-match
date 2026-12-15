@@ -84,9 +84,10 @@ const CustomerAuth = () => {
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-sm space-y-6">
+      <div className="beauty-account-wash flex-1 flex items-center justify-center px-6 py-12">
+        <div className="beauty-account-card w-full max-w-md space-y-6">
           <div className="text-center">
+            <p className="mb-3 text-xs uppercase tracking-[0.2em] font-semibold text-primary">Your next look awaits</p>
             <h1 className="font-display text-2xl font-bold text-foreground">
               {mode === "login" ? "Welcome Back" : "Create Account"}
             </h1>

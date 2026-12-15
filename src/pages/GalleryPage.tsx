@@ -77,6 +77,11 @@ const GalleryPage = () => {
       <SEO title="Stylist Gallery | NEXTLOOK" description="Browse real work from NEXTLOOK stylists and tap any look to book." path="/gallery" />
       <Navbar />
       <main className="pt-20 lg:pt-16">
+        <section className="mx-3 my-5 md:mx-6 beauty-editorial-panel">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">NEXTLOOK • THE LOOKBOOK</p>
+          <h1 className="mt-3 text-4xl md:text-6xl font-display font-bold">Your next look starts here.</h1>
+          <p className="mt-3 text-muted-foreground font-body">Real looks. Real stylists. Tap a look to find the artist behind it.</p>
+        </section>
         <div className="sticky top-14 z-20 bg-background/95 backdrop-blur border-b border-border">
           <div className="flex gap-2 overflow-x-auto px-3 py-3 [scrollbar-width:none]">
             {categories.map((c) => (
@@ -84,7 +89,7 @@ const GalleryPage = () => {
                 key={c}
                 onClick={() => setActive(c)}
                 className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-body transition-colors ${
-                  active === c ? "bg-foreground text-background border-foreground" : "border-border text-foreground hover:bg-muted"
+                  active === c ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground hover:bg-muted"
                 }`}
               >
                 {c === "All" ? "For you" : c}

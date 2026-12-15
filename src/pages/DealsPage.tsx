@@ -60,6 +60,7 @@ const DealsPage = () => (
     <Navbar />
 
     <section className="pt-28 pb-12 px-6 text-center">
+      <div className="beauty-editorial-panel max-w-6xl mx-auto">
       <p className="font-body text-xs uppercase tracking-[0.3em] text-primary mb-3">{dateRange}</p>
       <h1 className="font-logo uppercase text-5xl md:text-7xl tracking-wide text-foreground">
         Black Friday <span className="text-gold">&amp;</span> Cyber Monday
@@ -67,6 +68,7 @@ const DealsPage = () => (
       <p className="font-body text-muted-foreground max-w-xl mx-auto mt-4">
         Our biggest deals of the year. Enter a code at checkout — one offer per order.
       </p>
+      </div>
     </section>
 
     <section className="px-6 pb-12">
