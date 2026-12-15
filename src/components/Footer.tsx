@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import logoImg from "@/assets/logo.png";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
 
 const Footer = () => {
+  const { isAdmin } = useAdminAccess();
   return (
     <footer className="bg-charcoal py-16">
       <div className="container mx-auto px-6">
@@ -24,7 +26,7 @@ const Footer = () => {
             {
               title: "Company",
               links: [
-                { label: "About Us", href: "/about" },
+                ...(isAdmin ? [{ label: "About Us", href: "/about" }] : []),
                 { label: "Hairstyle Maintenance", href: "/maintenance" },
                 "Careers", "Blog", "Press"
               ],

@@ -1,4 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
+import AdminOnly from "@/components/AdminOnly";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -33,7 +35,6 @@ import VendorSignup from "./pages/VendorSignup.tsx";
 import VendorLogin from "./pages/VendorLogin.tsx";
 import VendorDashboard from "./pages/VendorDashboard.tsx";
 import NotFound from "./pages/NotFound.tsx";
-import AboutPage from "./pages/AboutPage.tsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import MirrorPage from "./pages/MirrorPage.tsx";
 import MirrorPreorderPage from "./pages/MirrorPreorderPage.tsx";
@@ -54,6 +55,7 @@ import StylistInvitePage from "./pages/StylistInvitePage.tsx";
 import DealsPage from "./pages/DealsPage.tsx";
 
 const queryClient = new QueryClient();
+const AboutPage = lazy(() => import("./pages/AboutPage.tsx"));
 
 const AppContent = () => {
   useCartSync();
@@ -90,7 +92,7 @@ const AppContent = () => {
         <Route path="/vendor/signup" element={<PageTransition><VendorSignup /></PageTransition>} />
         <Route path="/vendor/login" element={<PageTransition><VendorLogin /></PageTransition>} />
         <Route path="/vendor/dashboard" element={<PageTransition><VendorDashboard /></PageTransition>} />
-        <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
+        <Route path="/about" element={<PageTransition><AdminOnly><Suspense fallback={<div role="status">Loading page...</div>}><AboutPage /></Suspense></AdminOnly></PageTransition>} />
         <Route path="/reset-password" element={<PageTransition><ResetPasswordPage /></PageTransition>} />
         <Route path="/mirror" element={<PageTransition><MirrorPage /></PageTransition>} />
         <Route path="/mirror/preorder" element={<PageTransition><MirrorPreorderPage /></PageTransition>} />

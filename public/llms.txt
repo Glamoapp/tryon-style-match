@@ -7,7 +7,6 @@ NEXTLOOK matches customers with vetted beauty professionals, lets them virtually
 ## Pages
 
 - [Home](/): Overview of NEXTLOOK — book stylists, try on styles, shop extensions.
-- [About](/about): Our mission, values, and the team behind NEXTLOOK.
 - [Find Stylists](/stylists): Browse top-rated beauty professionals.
 - [Discover Map](/discover): Airbnb-style map view of nearby stylists.
 - [Hair Extensions Shop](/extensions): Premium hair extensions and beauty products.

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Restrict About to admins and hide public links/indexing. Browser checks denied visitors and a signed-in customer; tests verified admin access and sign-out revocation. A live admin session was not available.
+
 - [x] Extend the pink editorial look across non-home/non-mirror pages; desktop/mobile shopping, stylist, gallery, deals, and account screens checked; protected home/mirror colors and purchase options verified.
 
 - [x] Restyle the hair shop from the supplied pink editorial references; preserve white page backgrounds, home/mirror pages, and existing purchase actions. Desktop/mobile collection and purchase-dialog checks passed.

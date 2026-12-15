@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Gate About with a server-verified user and the RLS-protected user_roles table; reuse the access hook for its links, lazy-load the page after authorization, and exclude it from public indexing so visitors cannot open it through navigation or a direct URL.
+
 - Keep hair-boutique editorial styles scoped to ExtensionsPage with semantic CSS variables; reuse existing product actions and imagery so visual changes do not alter catalog or checkout behavior.
 
 - Scope the beauty palette and editorial headings, form surfaces, and button treatments through pageTheme and root semantic CSS tokens, including portalled UI; preserve original tokens and styles on home, mirror, and try-on routes so shared controls cannot recolor those experiences.

@@ -8,6 +8,7 @@ import MessageNotification from "@/components/MessageNotification";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import logoImg from "@/assets/logo-menu.png";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
 
 const navLinks = [
   { label: "Shop NEXTLOOK", href: "/", icon: LayoutGrid },
@@ -44,6 +45,7 @@ const Navbar = () => {
   const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const { isAdmin } = useAdminAccess();
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
@@ -149,7 +151,7 @@ const Navbar = () => {
           </SheetHeader>
 
           <div className="flex flex-col p-4 gap-1">
-            {navLinks.map((link) => renderLink(link, () => setIsOpen(false)))}
+            {navLinks.filter((link) => link.href !== "/about" || isAdmin).map((link) => renderLink(link, () => setIsOpen(false)))}
           </div>
 
           <div className="mt-auto p-4 border-t border-border space-y-2">
