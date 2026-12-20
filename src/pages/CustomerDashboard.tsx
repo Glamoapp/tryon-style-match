@@ -76,6 +76,7 @@ const CustomerDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState<string | null>(null);
   const [reviewedProviders, setReviewedProviders] = useState<Set<string>>(new Set());
+  const [isProvider, setIsProvider] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -126,6 +127,22 @@ const CustomerDashboard = () => {
   useEffect(() => {
     fetchBookings();
     fetchReviewedProviders();
+
+    const checkForStylistAccount = async () => {
+      if (!userId) {
+        setIsProvider(false);
+        return;
+      }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", userId)
+        .maybeSingle();
+      setIsProvider(profile?.role === "provider");
+    };
+
+    checkForStylistAccount();
   }, [userId]);
 
   // Realtime subscription for booking updates + notifications
@@ -381,6 +398,18 @@ const CustomerDashboard = () => {
           </h1>
           <p className="text-muted-foreground font-body mb-8">Track, manage, and review your appointments</p>
         </motion.div>
+
+        {isProvider && (
+          <div className="mb-8 rounded-2xl border border-primary/20 bg-primary/5 p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-display font-semibold text-foreground">Looking for appointments from clients?</h2>
+              <p className="text-sm text-muted-foreground font-body mt-1">Confirm client requests in your stylist bookings.</p>
+            </div>
+            <Button variant="hero" asChild className="shrink-0">
+              <Link to="/provider/dashboard">Open Stylist Bookings</Link>
+            </Button>
+          </div>
+        )}
 
         <div className="mb-8">
           <ReferFriendsCard />

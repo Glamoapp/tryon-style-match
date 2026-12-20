@@ -66,26 +66,35 @@ const ProviderDashboard = () => {
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [isApproved, setIsApproved] = useState<boolean | null>(null);
   const [customerBookingsCount, setCustomerBookingsCount] = useState(0);
+  const [accountAccess, setAccountAccess] = useState<"loading" | "provider" | "denied">("loading");
+  const [bookingsError, setBookingsError] = useState(false);
 
   useEffect(() => {
     const init = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/provider/login"); return; }
-      setUserId(user.id);
 
-      const { data: profileData } = await supabase
+      const { data: profileData, error: profileError } = await supabase
         .from("profiles")
-        .select("full_name, is_approved")
+        .select("full_name, is_approved, role")
         .eq("id", user.id)
         .single();
+
+      if (profileError || profileData?.role !== "provider") {
+        setAccountAccess("denied");
+        return;
+      }
+
+      setUserId(user.id);
+      setProfileName(profileData.full_name || "");
+      setIsApproved(profileData.is_approved ?? false);
+      setAccountAccess("provider");
 
       const { count } = await supabase
         .from("bookings")
         .select("id", { count: "exact", head: true })
         .eq("customer_id", user.id);
 
-      setProfileName(profileData?.full_name || "");
-      setIsApproved((profileData as any)?.is_approved ?? false);
       setCustomerBookingsCount(count || 0);
 
       fetchBookings(user.id);
@@ -113,11 +122,18 @@ const ProviderDashboard = () => {
   }, [navigate]);
 
   const fetchBookings = async (uid: string) => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("bookings")
       .select("*, customer:profiles!bookings_customer_id_fkey(full_name), service:provider_services!bookings_service_id_fkey(service_name, duration_minutes)")
       .eq("provider_id", uid)
       .order("booking_date", { ascending: false });
+
+    if (error) {
+      setBookingsError(true);
+      return;
+    }
+
+    setBookingsError(false);
     setBookings((data as any) || []);
   };
 
@@ -156,6 +172,37 @@ const ProviderDashboard = () => {
     if (key === "messages" && unreadMessages > 0) return unreadMessages;
     return 0;
   };
+
+  const switchToStylistLogin = async () => {
+    await supabase.auth.signOut();
+    navigate("/provider/login");
+  };
+
+  if (accountAccess === "loading") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-6">
+        <p role="status" className="text-muted-foreground font-body">Loading your stylist bookings...</p>
+      </div>
+    );
+  }
+
+  if (accountAccess === "denied") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+          <Calendar className="w-10 h-10 mx-auto mb-4 text-primary" />
+          <h1 className="font-display text-3xl font-bold text-foreground mb-3">Stylist account required</h1>
+          <p className="text-muted-foreground font-body mb-6">
+            This login is a customer account. To see and confirm appointments from clients, sign in with your stylist account.
+          </p>
+          <div className="space-y-3">
+            <Button variant="hero" className="w-full" onClick={switchToStylistLogin}>Switch to Stylist Login</Button>
+            <Button variant="outline" className="w-full" asChild><Link to="/dashboard">View My Personal Bookings</Link></Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -255,7 +302,15 @@ const ProviderDashboard = () => {
         </div>
 
         {activeTab === "bookings" && (
-          <DashboardBookings bookings={bookings} onUpdate={() => userId && fetchBookings(userId)} />
+          bookingsError ? (
+            <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
+              <p className="font-medium text-foreground mb-2">We couldn't load your stylist bookings</p>
+              <p className="text-sm text-muted-foreground mb-4">Please check your connection and try again.</p>
+              <Button variant="outline" onClick={() => userId && fetchBookings(userId)}>Try Again</Button>
+            </div>
+          ) : (
+            <DashboardBookings bookings={bookings} onUpdate={() => userId && fetchBookings(userId)} />
+          )
         )}
         {activeTab === "calendar" && userId && <DashboardCalendar userId={userId} />}
         {activeTab === "services" && userId && <DashboardServices userId={userId} />}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,27 @@ const ProviderLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const openExistingProviderSession = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || !active) return;
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role, is_onboarded")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!active || profile?.role !== "provider") return;
+      navigate(profile.is_onboarded ? "/provider/dashboard" : "/provider/onboarding", { replace: true });
+    };
+
+    openExistingProviderSession();
+    return () => { active = false; };
+  }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -23,7 +23,7 @@ const navLinks = [
   { label: "GlowUp Monday", href: "/glowup-monday", icon: Star },
   { label: "Blog", href: "/blog", icon: BookOpen },
   { label: "My Bookings", href: "/dashboard", icon: CalendarDays },
-  { label: "For Providers", href: "/provider/login", icon: UserCog },
+  { label: "Stylist Bookings", href: "/provider/dashboard", icon: UserCog },
   { label: "For Vendors", href: "/vendor/login", icon: Store },
   { label: "About", href: "/about", icon: Info },
 ];

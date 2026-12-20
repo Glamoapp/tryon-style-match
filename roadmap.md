@@ -50,3 +50,5 @@
 - [x] Keep referral rewards available when Klarna is abandoned; redeem only after verified payment and test repeat returns.
 
 - [x] Booking: block already-taken times in both booking screens, explain a taken time clearly, and let a client reopen their own unpaid booking to pay. Visitor check passed; a real card charge was not run.
+
+- [x] Make incoming stylist bookings easy to reach, explain customer-account access instead of showing an empty dashboard, and verify Cynthia's pending bookings with the stylist account. Real-account browser checks passed without changing either booking's status.
