@@ -16,6 +16,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useCartStore, type VendorCartItem, type ServiceCartItem } from "@/stores/cartStore";
 import { toast } from "sonner";
+import { isSlotBooked, toDbTime } from "@/lib/bookingSlots";
+import { useBookedTimes } from "@/hooks/useBookedTimes";
 
 interface Variant {
   id: string;
@@ -84,15 +86,6 @@ const timeSlots = [
   "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM",
 ];
 
-const toDbTime = (slot: string) => {
-  const [time, period] = slot.split(" ");
-  const [rawHour, minute] = time.split(":").map(Number);
-  let hour = rawHour;
-  if (period === "PM" && hour !== 12) hour += 12;
-  if (period === "AM" && hour === 12) hour = 0;
-  return `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}:00`;
-};
-
 const generateCompletionCode = () => `${Math.floor(100000 + Math.random() * 900000)}`;
 
 type Step = "product" | "cross_sell" | "stylist" | "booking" | "contact";
@@ -122,6 +115,7 @@ export const VendorProductDialog = ({ product, open, onOpenChange, preferredVari
   // Booking state
   const [date, setDate] = useState<Date>();
   const [time, setTime] = useState<string>();
+  const { booked: bookedTimes } = useBookedTimes(open ? selectedStylist?.id : undefined, date);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -707,20 +701,29 @@ export const VendorProductDialog = ({ product, open, onOpenChange, preferredVari
                 <Clock className="w-4 h-4 text-primary" /> Select Time
               </Label>
               <div className="grid grid-cols-3 gap-2">
-                {timeSlots.map(slot => (
-                  <button
-                    key={slot}
-                    onClick={() => setTime(slot)}
-                    className={cn(
-                      "px-3 py-2 rounded-xl text-sm font-body font-medium transition-all",
-                      time === slot
-                        ? "bg-primary text-primary-foreground shadow-soft"
-                        : "bg-secondary text-secondary-foreground hover:bg-primary/10"
-                    )}
-                  >
-                    {slot}
-                  </button>
-                ))}
+                {timeSlots.map(slot => {
+                  const booked = isSlotBooked(slot, bookedTimes);
+                  return (
+                    <button
+                      key={slot}
+                      type="button"
+                      disabled={booked}
+                      aria-pressed={time === slot}
+                      onClick={() => setTime(slot)}
+                      className={cn(
+                        "px-3 py-2 rounded-xl text-sm font-body font-medium transition-all",
+                        booked
+                          ? "bg-muted text-muted-foreground line-through cursor-not-allowed opacity-60"
+                          : time === slot
+                            ? "bg-primary text-primary-foreground shadow-soft"
+                            : "bg-secondary text-secondary-foreground hover:bg-primary/10"
+                      )}
+                    >
+                      {slot}
+                      {booked && <span className="sr-only"> (booked)</span>}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

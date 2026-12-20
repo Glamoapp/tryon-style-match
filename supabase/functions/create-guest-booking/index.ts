@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     // Check for existing booking at this slot
     const { data: existing } = await supabaseAdmin
       .from("bookings")
-      .select("id")
+      .select("id, customer_id, service_id, status, payment_intent_id")
       .eq("provider_id", providerId)
       .eq("booking_date", bookingDate)
       .eq("booking_time", bookingTime)
@@ -46,6 +46,19 @@ Deno.serve(async (req) => {
       .limit(1);
 
     if (existing && existing.length > 0) {
+      // The same client coming back to pay for their own unpaid booking:
+      // hand the booking back instead of telling them their time is taken.
+      const held = existing[0];
+      if (held.status === "pending" && !held.payment_intent_id && held.service_id === serviceId) {
+        const { data: holder } = await supabaseAdmin.auth.admin.getUserById(held.customer_id);
+        const holderEmail = holder?.user?.email?.trim().toLowerCase();
+        if (holderEmail && holderEmail === String(email).trim().toLowerCase()) {
+          return new Response(JSON.stringify({ bookingId: held.id, userId: held.customer_id, resumed: true }), {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
       return new Response(JSON.stringify({ error: "slot_taken" }), {
         status: 409,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

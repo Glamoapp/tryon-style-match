@@ -16,6 +16,9 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
+import { isSlotBooked, readFunctionErrorCode, toDbTime } from "@/lib/bookingSlots";
+import { BOOKED_TIMES_KEY, useBookedTimes } from "@/hooks/useBookedTimes";
 import { storefrontApiRequest, STOREFRONT_PRODUCTS_QUERY, type ShopifyProduct } from "@/lib/shopify";
 
 const ALL_TIME_SLOTS = [
@@ -50,17 +53,6 @@ interface BookingDialogProps {
   serviceId?: string;
   providerAvatarUrl?: string | null;
 }
-
-const toDbTime = (slot: string) => {
-  const [time, period] = slot.split(" ");
-  const [rawHour, minute] = time.split(":").map(Number);
-  let hour = rawHour;
-
-  if (period === "PM" && hour !== 12) hour += 12;
-  if (period === "AM" && hour === 12) hour = 0;
-
-  return `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}:00`;
-};
 
 const generateCompletionCode = () => `${Math.floor(100000 + Math.random() * 900000)}`;
 
@@ -97,6 +89,15 @@ const BookingDialog = ({ trigger, stylistName, styleName, servicePrice, stylistP
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [bookingId, setBookingId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const { booked: bookedTimes, resumable: resumableTimes } = useBookedTimes(open ? providerId : undefined, date, serviceId);
+  const slotTaken = () => {
+    toast.error("That time was just taken. Please choose a different time.");
+    queryClient.invalidateQueries({ queryKey: [BOOKED_TIMES_KEY] });
+    setTime(undefined);
+    setStep(1);
+    setLoading(false);
+  };
 
   // Contact info
   const [name, setName] = useState("");
@@ -175,20 +176,28 @@ const BookingDialog = ({ trigger, stylistName, styleName, servicePrice, stylistP
       // Logged-in flow: create booking directly
       const { data: existing } = await supabase
         .from("bookings")
-        .select("id")
+        .select("id, customer_id, service_id, status, payment_intent_id")
         .eq("provider_id", providerId)
         .eq("booking_date", bookingDate)
         .eq("booking_time", bookingTime)
         .not("status", "in", '("rejected","cancelled")')
         .limit(1);
 
-      if (existing && existing.length > 0) {
-        toast.error("This time slot is already booked. Please choose a different time.");
-        setStep(1);
-        setLoading(false);
+      const held = existing?.[0];
+      // The customer's own unpaid booking for this service: continue to payment instead of blocking them.
+      const resumeOwn = Boolean(
+        held && held.customer_id === user.id && held.service_id === serviceId &&
+        held.status === "pending" && !held.payment_intent_id,
+      );
+
+      if (held && !resumeOwn) {
+        slotTaken();
         return;
       }
 
+      if (resumeOwn) {
+        createdId = held!.id;
+      } else {
       const { data: createdBooking, error: bookingError } = await supabase
         .from("bookings")
         .insert({
@@ -207,8 +216,8 @@ const BookingDialog = ({ trigger, stylistName, styleName, servicePrice, stylistP
 
       if (bookingError || !createdBooking) {
         if ((bookingError as any)?.code === "23505") {
-          toast.error("That time slot is already booked. Please choose a different time.");
-          setStep(1);
+          slotTaken();
+          return;
         } else if ((bookingError as any)?.code === "42501" || bookingError?.message?.includes("row-level security")) {
           // RLS violation — session likely expired, fall through to guest flow
           console.warn("RLS violation on booking insert, falling back to guest flow");
@@ -220,6 +229,10 @@ const BookingDialog = ({ trigger, stylistName, styleName, servicePrice, stylistP
             },
           });
           if (error || !data?.bookingId) {
+            if ((await readFunctionErrorCode(error)) === "slot_taken") {
+              slotTaken();
+              return;
+            }
             toast.error("Couldn't create your booking. Please try again.");
             setLoading(false);
             return;
@@ -343,6 +356,7 @@ const BookingDialog = ({ trigger, stylistName, styleName, servicePrice, stylistP
           console.error("First booking welcome email failed:", err);
         }
       })();
+      }
     } else if (!user && providerId && serviceId) {
       // Guest flow: auto-create account + booking via edge function
       const { data, error } = await supabase.functions.invoke("create-guest-booking", {
@@ -357,12 +371,11 @@ const BookingDialog = ({ trigger, stylistName, styleName, servicePrice, stylistP
       });
 
       if (error || !data?.bookingId) {
-        if (data?.error === "slot_taken") {
-          toast.error("This time slot is already booked. Please choose a different time.");
-          setStep(1);
-        } else {
-          toast.error("Couldn't create your booking. Please try again.");
+        if (data?.error === "slot_taken" || (await readFunctionErrorCode(error)) === "slot_taken") {
+          slotTaken();
+          return;
         }
+        toast.error("Couldn't create your booking. Please try again.");
         setLoading(false);
         return;
       }
@@ -469,7 +482,7 @@ const BookingDialog = ({ trigger, stylistName, styleName, servicePrice, stylistP
   };
 
   const totalSteps = 3;
-  const canProceedStep1 = date && time;
+  const canProceedStep1 = date && time && !isSlotBooked(time, bookedTimes);
   const canProceedStep2 = canProceedStep1 && name.trim() && email.trim() && phone.trim() && address.trim();
 
   const totalAddedProducts = addedProductIds.size;
@@ -537,21 +550,35 @@ const BookingDialog = ({ trigger, stylistName, styleName, servicePrice, stylistP
                   <Clock className="w-4 h-4 text-primary" /> Select Time
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {getAvailableSlots(date).map((slot) => (
-                    <button
-                      key={slot}
-                      onClick={() => setTime(slot)}
-                      className={cn(
-                        "px-3 py-2 rounded-xl text-sm font-body font-medium transition-all",
-                        time === slot
-                          ? "bg-primary text-primary-foreground shadow-soft"
-                          : "bg-secondary text-secondary-foreground hover:bg-primary/10"
-                      )}
-                    >
-                      {slot}
-                    </button>
-                  ))}
+                  {getAvailableSlots(date).map((slot) => {
+                    const booked = isSlotBooked(slot, bookedTimes);
+                    const resumable = isSlotBooked(slot, resumableTimes);
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        disabled={booked}
+                        aria-pressed={time === slot}
+                        onClick={() => setTime(slot)}
+                        className={cn(
+                          "px-3 py-2 rounded-xl text-sm font-body font-medium transition-all",
+                          booked
+                            ? "bg-muted text-muted-foreground line-through cursor-not-allowed opacity-60"
+                            : time === slot
+                              ? "bg-primary text-primary-foreground shadow-soft"
+                              : "bg-secondary text-secondary-foreground hover:bg-primary/10"
+                        )}
+                      >
+                        {slot}
+                        {booked && <span className="sr-only"> (booked)</span>}
+                        {resumable && <span className="block text-[10px] font-normal no-underline">Yours — finish paying</span>}
+                      </button>
+                    );
+                  })}
                 </div>
+                {bookedTimes.length > 0 && (
+                  <p className="text-xs text-muted-foreground font-body mt-2">Crossed-out times are already booked.</p>
+                )}
               </div>
               <Button variant="hero" className="w-full" disabled={!canProceedStep1} onClick={() => setStep(2)}>
                 Continue <ChevronRight className="w-4 h-4" />

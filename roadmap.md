@@ -48,3 +48,5 @@
 - [x] Black Friday/Cyber Monday: buy 2 extensions get 3rd free (code), 4 bundles free sew-in (code), 2nd service 50% off (code), refer 5 friends free service; deals page; verify checkout.
 
 - [x] Keep referral rewards available when Klarna is abandoned; redeem only after verified payment and test repeat returns.
+
+- [x] Booking: block already-taken times in both booking screens, explain a taken time clearly, and let a client reopen their own unpaid booking to pay. Visitor check passed; a real card charge was not run.
