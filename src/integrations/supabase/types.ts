@@ -1293,6 +1293,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_booked_slots: {
+        Args: { _booking_date: string; _provider_id: string }
+        Returns: string[]
+      }
       get_my_referral_code: {
         Args: Record<PropertyKey, never>
         Returns: string

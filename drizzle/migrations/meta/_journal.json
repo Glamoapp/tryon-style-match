@@ -43,6 +43,13 @@
       "when": 1797785885200,
       "tag": "0005_make_referral_reward_redemption_payment_safe",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797792734205,
+      "tag": "0006_add_get_booked_slots",
+      "breakpoints": true
     }
   ]
 }
