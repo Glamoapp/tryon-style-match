@@ -52,3 +52,4 @@
 - [x] Booking: block already-taken times in both booking screens, explain a taken time clearly, and let a client reopen their own unpaid booking to pay. Visitor check passed; a real card charge was not run.
 
 - [x] Make incoming stylist bookings easy to reach, explain customer-account access instead of showing an empty dashboard, and verify Cynthia's pending bookings with the stylist account. Real-account browser checks passed without changing either booking's status.
+- [x] Mark bookings paid on the server after Stripe confirms payment (guests included); Cynthia's $605 payment is attached to her Dec 22 4:00 PM booking. Her unpaid 12:00 PM duplicate is still open.

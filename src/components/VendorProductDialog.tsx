@@ -442,6 +442,7 @@ export const VendorProductDialog = ({ product, open, onOpenChange, preferredVari
             price: servicePrice,
           },
         ],
+        bookingIds: [createdBooking.id],
         customerName: name,
         customerEmail: email,
       },

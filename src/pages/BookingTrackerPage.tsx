@@ -110,33 +110,12 @@ const BookingTrackerPage = () => {
 
     // Handle inline Stripe Payment Element redirect
     if (paymentIntentParam && redirectStatus === "succeeded") {
+      // The server verifies the payment with Stripe and marks only the bookings it covers.
       const saveInlinePayment = async () => {
-        try {
-          // Get current user's most recent pending bookings and update them
-          const { data: { user } } = await supabase.auth.getUser();
-          if (user) {
-            const { data: pendingBookings } = await supabase
-              .from("bookings")
-              .select("id")
-              .eq("customer_id", user.id)
-              .is("payment_intent_id", null)
-              .eq("status", "pending")
-              .order("created_at", { ascending: false })
-              .limit(5);
-
-            if (pendingBookings) {
-              for (const b of pendingBookings) {
-                await supabase
-                  .from("bookings")
-                  .update({ payment_intent_id: paymentIntentParam })
-                  .eq("id", b.id);
-              }
-              console.log("Saved payment_intent to", pendingBookings.length, "bookings");
-            }
-          }
-        } catch (err) {
-          console.error("Failed to save inline payment:", err);
-        }
+        const { error } = await supabase.functions.invoke("confirm-booking-payment", {
+          body: { paymentIntentId: paymentIntentParam },
+        });
+        if (error) console.error("Failed to save inline payment:", error);
       };
       saveInlinePayment();
     }

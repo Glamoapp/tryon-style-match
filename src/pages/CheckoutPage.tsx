@@ -193,6 +193,12 @@ const CheckoutPage = () => {
   const [useReferralReward, setUseReferralReward] = useState(false);
   const [availableRewards, setAvailableRewards] = useState(0);
 
+  // Bookings this payment covers, so the server can mark them paid once Stripe confirms.
+  const stateBookingIds = location.state?.bookingIds as string[] | undefined;
+  const checkoutBookingIds: string[] = fromCart
+    ? serviceItems.map(s => s.id)
+    : stateBookingIds || [];
+
   const hasPhysicalProducts = products.length > 0;
   const hasServices = services.length > 0;
   const hasItems = hasPhysicalProducts || hasServices;
@@ -312,9 +318,7 @@ const CheckoutPage = () => {
       ];
 
       // Collect booking IDs from service items in cart
-      const bookingIds = fromCart
-        ? serviceItems.map(s => s.id)
-        : [];
+      const bookingIds = checkoutBookingIds;
 
       const { data, error } = await supabase.functions.invoke("create-payment-intent", {
         body: {
@@ -385,7 +389,7 @@ const CheckoutPage = () => {
           ? [{ title: "Express Delivery (20 min)", price: String(expressFee), quantity: 1, imageUrl: null }]
           : []),
       ];
-      const bookingIds = fromCart ? serviceItems.map(s => s.id) : [];
+      const bookingIds = checkoutBookingIds;
 
       const { data, error } = await supabase.functions.invoke("unified-checkout", {
         body: {
@@ -430,15 +434,13 @@ const CheckoutPage = () => {
     if (useReferralReward) {
       await supabase.rpc("redeem_referral_reward");
     }
-    // Save payment_intent_id to all service bookings
-    if (paymentIntentId && fromCart) {
-      const bookingIds = serviceItems.map(s => s.id);
-      for (const bid of bookingIds) {
-        await supabase
-          .from("bookings")
-          .update({ payment_intent_id: paymentIntentId })
-          .eq("id", bid);
-      }
+    // Mark the bookings paid on the server, which verifies the payment with Stripe.
+    // Guests have no session, so the browser cannot save this itself.
+    if (paymentIntentId) {
+      const { error: confirmError } = await supabase.functions.invoke("confirm-booking-payment", {
+        body: { paymentIntentId },
+      });
+      if (confirmError) console.error("Could not mark booking paid:", confirmError);
     }
 
     // Send booking confirmation email(s) for each service
