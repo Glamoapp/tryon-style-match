@@ -1,4 +1,5 @@
 import Stripe from "https://esm.sh/stripe@14.21.0?target=denonext";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,9 +17,24 @@ Deno.serve(async (req) => {
       apiVersion: "2023-10-16",
     });
 
-    const { products, services, customerEmail, customerName, customerPhone, bookingIds, shippingAddress, preferredPaymentMethod } = await req.json();
+    const { products, services, customerEmail, customerName, customerPhone, bookingIds, shippingAddress, preferredPaymentMethod, useReferralReward } = await req.json();
 
     if (!customerEmail) throw new Error("Email is required");
+
+    let referralRewardUserId = "";
+    if (useReferralReward === true) {
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader?.startsWith("Bearer ")) throw new Error("Sign in to use your referral reward");
+
+      const userClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
+      const { data: { user }, error: userError } = await userClient.auth.getUser();
+      if (userError || !user) throw new Error("Sign in to use your referral reward");
+      referralRewardUserId = user.id;
+    }
 
     const lineItems: any[] = [];
     const hasProducts = products && products.length > 0;
@@ -103,6 +119,7 @@ Deno.serve(async (req) => {
         productCount: products ? String(products.length) : "0",
         customerEmail,
         bookingIds: bookingIds ? JSON.stringify(bookingIds) : "",
+        referralRewardUserId,
       },
     };
 

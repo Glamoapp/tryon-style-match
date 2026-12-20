@@ -14,4 +14,4 @@
 - Keep desktop and mobile navigation in the shared Navbar, with the existing drawer exposing all destinations, so navigation stays consistent across pages.
 - Keep brand image placements and browser/native icons derived from the same refined logo; use a transparent derivative in navigation so menus do not show an image background.
 - Keep the shop page as the home route and the former homepage on its own route; send the home page's booking entry points directly to the stylist list so clients can choose a stylist without another welcome page.
-- Keep checkout promo codes and their eligibility rules in the shared promotions module, and award referral rewards only through database functions, so every checkout path prices discounts the same way and customers cannot grant themselves rewards.
+- Keep checkout promo codes and their eligibility rules in the shared promotions module, and award referral rewards only through database functions; redeem hosted-checkout rewards only after server-verified payment with a session-idempotent database function, so customers cannot grant themselves rewards or lose one by abandoning payment.

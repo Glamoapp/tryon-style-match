@@ -46,3 +46,5 @@
 - [x] Restyle the rewards card as a tilted brushed-titanium card with a soft shadow and no background panel.
 
 - [x] Black Friday/Cyber Monday: buy 2 extensions get 3rd free (code), 4 bundles free sew-in (code), 2nd service 50% off (code), refer 5 friends free service; deals page; verify checkout.
+
+- [x] Keep referral rewards available when Klarna is abandoned; redeem only after verified payment and test repeat returns.

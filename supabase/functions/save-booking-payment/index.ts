@@ -28,8 +28,12 @@ serve(async (req) => {
 
     if (!sessionId) throw new Error("Session ID is required");
 
-    // Retrieve the checkout session to get the payment intent
+    // Retrieve the checkout session and verify that Stripe actually collected payment.
     const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    if (session.payment_status !== "paid") {
+      throw new Error("Checkout payment has not completed");
+    }
 
     if (!session.payment_intent) {
       throw new Error("No payment intent found in session");
@@ -38,6 +42,18 @@ serve(async (req) => {
     const paymentIntentId = typeof session.payment_intent === "string"
       ? session.payment_intent
       : session.payment_intent.id;
+
+    const referralRewardUserId = session.metadata?.referralRewardUserId;
+    if (referralRewardUserId) {
+      const { data: rewardRedeemed, error: rewardError } = await supabase.rpc(
+        "redeem_referral_reward_for_session",
+        { _user_id: referralRewardUserId, _session_id: session.id },
+      );
+      if (rewardError || rewardRedeemed !== true) {
+        console.error("Failed to redeem referral reward for paid session:", rewardError);
+        throw new Error("Payment succeeded, but the referral reward could not be saved");
+      }
+    }
 
     // Get booking ID from session metadata
     const bookingId = session.metadata?.bookingId;

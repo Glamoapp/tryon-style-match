@@ -656,6 +656,7 @@ export type Database = {
       }
       referral_rewards: {
         Row: {
+          checkout_session_id: string | null
           earned_at: string
           id: string
           redeemed_at: string | null
@@ -664,6 +665,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          checkout_session_id?: string | null
           earned_at?: string
           id?: string
           redeemed_at?: string | null
@@ -671,6 +673,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          checkout_session_id?: string | null
           earned_at?: string
           id?: string
           redeemed_at?: string | null
@@ -1300,6 +1303,10 @@ export type Database = {
       }
       redeem_referral_reward: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      redeem_referral_reward_for_session: {
+        Args: { _session_id: string; _user_id: string }
         Returns: boolean
       }
     }

@@ -396,6 +396,7 @@ const CheckoutPage = () => {
           customerPhone: phone || undefined,
           bookingIds: bookingIds.length > 0 ? bookingIds : undefined,
           preferredPaymentMethod: "klarna",
+          useReferralReward,
           shippingAddress: hasPhysicalProducts && address.trim()
             ? {
                 line1: address,
@@ -410,7 +411,6 @@ const CheckoutPage = () => {
 
       if (error) throw error;
       if (!data?.url) throw new Error("No Klarna checkout URL returned");
-      if (useReferralReward) await supabase.rpc("redeem_referral_reward");
 
       if (checkoutWindow) {
         checkoutWindow.location.href = data.url;
