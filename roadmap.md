@@ -55,3 +55,5 @@
 - [x] Mark bookings paid on the server after Stripe confirms payment (guests included); Cynthia's $605 payment is attached to her Dec 22 4:00 PM booking. Her unpaid 12:00 PM duplicate is still open.
 
 - [x] Add nearby-store selection before Apparel try-on, with typed location/store search and a scrollable brand directory. Desktop/mobile checks and seven tests passed; live Google Maps results require the user's preview check.
+
+- [x] Enable device-location permission, select up to five stores, and continue directly to clothing styles including Swimwear/Formalwear. Eleven tests and desktop/mobile checks passed; live Google results still require the user’s preview check.

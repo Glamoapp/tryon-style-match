@@ -1,0 +1,26 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, expect, it, vi } from "vitest";
+import MirrorExperience from "./MirrorExperience";
+vi.mock("@/components/NearbyStorePicker", () => ({ default: ({ onContinue, onSelect }: any) => <><button onClick={() => onSelect([{ id: "brand:Target", name: "Target", kind: "brand", address: "", mapsUrl: "" }])}>Select Target</button><button onClick={onContinue}>Continue with selected stores</button></> }));
+vi.mock("framer-motion", () => ({ AnimatePresence: ({ children }: any) => children, motion: { div: ({ children, animate, initial, exit, transition, ...props }: any) => <div {...props}>{children}</div> } }));
+afterEach(() => vi.useRealTimers());
+it("takes selected stores straight to styles including Swimwear and Formalwear", () => {
+  vi.useFakeTimers();
+  render(<MemoryRouter><MirrorExperience presentation="page" /></MemoryRouter>);
+  act(() => vi.advanceTimersByTime(2200));
+  act(() => vi.advanceTimersByTime(3000));
+  fireEvent.click(screen.getByRole("button", { name: "Open Virtual Try-On" }));
+  act(() => vi.advanceTimersByTime(1000));
+  fireEvent.click(screen.getByRole("button", { name: "Apparel Clothing & fit" }));
+  act(() => vi.advanceTimersByTime(1000));
+  fireEvent.click(screen.getByRole("button", { name: "Select Target" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue with selected stores" }));
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.getByRole("heading", { name: "Choose your clothing style" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Swimwear" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Formalwear" })).toBeInTheDocument();
+  expect(screen.getByText("Your stores: Target")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Swimwear" }));
+  expect(screen.getByRole("button", { name: "Swimwear" })).toHaveAttribute("aria-pressed", "true");
+});

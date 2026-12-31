@@ -8,4 +8,4 @@ export function filterStoreBrands(query: string) {
   const term = aliases[normalized] ?? normalized;
   return storeBrands.filter((brand) => brand.toLowerCase().replace(/[’']/g, "").includes(term));
 }
-export type NearbyStore = { id: string; name: string; address: string; mapsUrl: string };
+export type NearbyStore = { id: string; name: string; address: string; mapsUrl: string; kind?: "brand" };
