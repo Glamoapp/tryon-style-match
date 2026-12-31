@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { hairPurchaseUrl } from "@/lib/hairProductMatching";
+import NearbyStorePicker from "@/components/NearbyStorePicker";
+import type { NearbyStore } from "@/lib/storeDirectory";
 
 type SpeechRecognitionEventLike = {
   results: ArrayLike<{ 0: { transcript: string } }>;
@@ -75,6 +77,7 @@ type Screen =
   | "beauty-scan"
   | "beauty-looks"
   | "beauty-action"
+  | "stores"
   | "apparel-permission"
   | "measurements"
   | "body-scan"
@@ -91,6 +94,7 @@ const screenLabels: Record<Screen, string> = {
   "beauty-scan": "Face and head scan",
   "beauty-looks": "Choose your look",
   "beauty-action": "Complete your look",
+  stores: "Choose a store",
   "apparel-permission": "Fit setup",
   measurements: "Your measurements",
   "body-scan": "Body scan",
@@ -120,6 +124,7 @@ const MirrorExperience = ({ presentation = "preview" }: MirrorExperienceProps) =
   const [voiceStatus, setVoiceStatus] = useState("Tap to speak");
   const [showNextlookPlaylist, setShowNextlookPlaylist] = useState(false);
   const [voiceBooking, setVoiceBooking] = useState<VoiceBookingRequest | null>(null);
+  const [selectedStore, setSelectedStore] = useState<NearbyStore | null>(null);
 
   const affirmation = useMemo(() => {
     const day = Math.floor(Date.now() / 86_400_000);
@@ -277,8 +282,8 @@ const MirrorExperience = ({ presentation = "preview" }: MirrorExperienceProps) =
   };
 
   const progress = useMemo(() => {
-    const path: Screen[] = screen.startsWith("apparel") || ["measurements", "body-scan", "outfit-preview"].includes(screen)
-      ? ["lifestyle", "category", "apparel-permission", "body-scan", "apparel-styles", "outfit-preview"]
+    const path: Screen[] = screen.startsWith("apparel") || ["stores", "measurements", "body-scan", "outfit-preview"].includes(screen)
+      ? ["lifestyle", "category", "stores", "apparel-permission", "body-scan", "apparel-styles", "outfit-preview"]
       : ["lifestyle", "category", "beauty-permission", "beauty-scan", "beauty-looks", "beauty-action"];
     return Math.max(1, path.indexOf(screen) + 1);
   }, [screen]);
@@ -396,12 +401,16 @@ const MirrorExperience = ({ presentation = "preview" }: MirrorExperienceProps) =
                 <Button onClick={() => navigate("beauty-permission")} variant="outline" className="flex h-auto min-h-36 flex-col items-center justify-center whitespace-normal border-accent bg-background p-3 text-foreground shadow-soft">
                   <Sparkles className="h-8 w-8 text-accent" /><span className="mt-3 font-display text-base font-bold">Beauty</span><span className="font-body text-[8px] text-muted-foreground">Hair, wigs & color</span>
                 </Button>
-                <Button onClick={() => navigate("apparel-permission")} variant="outline" className="flex h-auto min-h-36 flex-col items-center justify-center whitespace-normal border-border bg-muted p-3 text-foreground">
+                <Button onClick={() => navigate("stores")} variant="outline" className="flex h-auto min-h-36 flex-col items-center justify-center whitespace-normal border-border bg-muted p-3 text-foreground">
                   <Shirt className="h-8 w-8 text-accent" /><span className="mt-3 font-display text-base font-bold">Apparel</span><span className="font-body text-[8px] text-muted-foreground">Clothing & fit</span>
                 </Button>
               </div>
             </div>
           )}
+
+          {screen === "stores" && <NearbyStorePicker selected={selectedStore} onSelect={setSelectedStore} onContinue={() => navigate("apparel-permission")} onSkip={() => { setSelectedStore(null); navigate("apparel-permission"); }} />}
+
+          {selectedStore && ["apparel-permission", "measurements", "body-scan", "apparel-styles", "outfit-preview"].includes(screen) && <div className="mb-4 rounded-lg border border-border bg-background p-3 text-sm"><span className="font-semibold">Your store: {selectedStore.name}</span><p className="text-xs">{selectedStore.address}</p><button onClick={() => navigate("stores")} className="mt-1 text-xs underline">Change store</button></div>}
 
           {(screen === "beauty-permission" || screen === "apparel-permission") && (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
@@ -487,8 +496,8 @@ const MirrorExperience = ({ presentation = "preview" }: MirrorExperienceProps) =
           {navVisible && (
             <div className="absolute inset-x-4 bottom-4 flex items-center justify-between">
               <Button onClick={back} variant="ghost" size="sm" className="h-7 px-2 text-[8px] text-cream/70"><ArrowLeft className="mr-1 h-3 w-3" />Back</Button>
-              <div className="flex gap-1">{Array.from({ length: 6 }).map((_, index) => <span key={index} className={`h-1 rounded-full ${index < progress ? "w-3 bg-gold" : "w-1 bg-cream/25"}`} />)}</div>
-              <Button onClick={() => navigate(screen.startsWith("apparel") || screen === "measurements" || screen === "body-scan" ? "apparel-styles" : "beauty-looks")} variant="ghost" size="sm" className="h-7 px-2 text-[8px] text-cream/70">Skip</Button>
+              <div className="flex gap-1">{Array.from({ length: screen === "stores" || screen.startsWith("apparel") || ["measurements", "body-scan", "outfit-preview"].includes(screen) ? 7 : 6 }).map((_, index) => <span key={index} className={`h-1 rounded-full ${index < progress ? "w-3 bg-gold" : "w-1 bg-cream/25"}`} />)}</div>
+              <Button onClick={() => screen === "stores" ? (setSelectedStore(null), navigate("apparel-permission")) : navigate(screen.startsWith("apparel") || screen === "measurements" || screen === "body-scan" ? "apparel-styles" : "beauty-looks")} variant="ghost" size="sm" className="h-7 px-2 text-[8px] text-cream/70">Skip</Button>
             </div>
           )}
         </motion.div>
