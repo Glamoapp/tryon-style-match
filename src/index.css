@@ -295,6 +295,19 @@ body {
 [data-presentation="page"] .text-\[9px\] { font-size: 0.875rem; }
 [data-presentation="page"] .text-\[10px\] { font-size: 0.9375rem; }
 
+/* Keep the full-page try-on writing black without recoloring mirror previews or icons. */
+[data-presentation="page"] {
+  --tryon-text: 0 0% 0%;
+}
+[data-presentation="page"],
+[data-presentation="page"] :not(svg):not(svg *) {
+  color: hsl(var(--tryon-text)) !important;
+}
+[data-presentation="page"] .bg-clip-text {
+  background-image: none;
+  -webkit-text-fill-color: hsl(var(--tryon-text));
+}
+
 .mirror-light {
   --primary: var(--accent);
   --primary-foreground: var(--accent-foreground);
